@@ -2,15 +2,14 @@ Welcome to the BabyOS wiki!
 
 # 喂养说明
 
-* 饲料1：     通用的功能模块
-* 饲料2：     能被BOS消化的驱动代码
-* 投食方式：  
+* 美食：     通用的功能模块
+* 零食：     能被BOS消化的驱动代码
+* 喂食方式：  
 1. 发送代码至邮箱notrynohigh@outlook.com
 
 2. 推送至https://github.com/notrynohigh/BabyOS
 
 3. 推送至https://gitee.com/notrynohigh/BabyOS
-
 
 
 ------
