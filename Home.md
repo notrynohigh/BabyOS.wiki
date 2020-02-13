@@ -59,17 +59,17 @@ bInit();  //最先调用此函数，这个函数里会依次调用设备列表�
 
 ```C
 int bBatteryGetmV(uint16_t *pval);    //需要自行实现，通过AD转换得到mv值
-int bBatteryCore(void);			      //循环调用此函数实现AD转换及阈值比较
+int bBatteryCore(void);	              //循环调用此函数实现AD转换及阈值比较,由bExec()调用
 uint8_t bBatGetStatus(void);          //获取当前状态，电量正常或者低电量
 ```
 
 ## 错误管理
 
 ```C
+int bErrorInit(pecb cb);   //初始化，注册一个回调函数用于错误发生后进行处理
 int bErrorRegist(uint8_t err, uint32_t utc, uint32_t interval, uint32_t level);
 //向管理单元注册一个错误，参数分别是：错误码（大于0），当前时间，最小间隔时间，错误等级
-int bErrorCore(bErrorInfo_t **pinfo);   
-//循环调用，调用周期为x，最小间隔时间是(interval * x),如果返回0则表示管理单元抛出一个异常提醒
+int bErrorCore(void);   //循环调用，调用周期为1s,由bExec()调用
 int bErrorClear(bErrorInfo_t *perr);
 //用于高等级错误，需要手动从管理单元剔除错误
 ```
@@ -78,7 +78,7 @@ int bErrorClear(bErrorInfo_t *perr);
 
 ```C
 int bEventIsIdle(void); //判断是否管理是否空闲
-int bEventCore(void);   //循环调用检测是否有事件触发，有则执行对应的处理函数
+int bEventCore(void);   //循环调用检测是否有事件触发,由bExec()调用
 int bEventTrigger(uint8_t number); //触发某个事件
 int bEventRegist(uint8_t number, pEventHandler_t phandler);
 //注册事件，序号及处理函数
