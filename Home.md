@@ -59,8 +59,9 @@ bInit();  //最先调用此函数，这个函数里会依次调用设备列表�
 
 ```C
 int bBatteryGetmV(uint16_t *pval);    //需要自行实现，通过AD转换得到mv值
-int bBatteryCore(void);	              //循环调用此函数实现AD转换及阈值比较,由bExec()调用
+
 uint8_t bBatGetStatus(void);          //获取当前状态，电量正常或者低电量
+uint16_t bBatGetVoltageValue (void);  //获取电压值mv 
 ```
 
 ## 错误管理
@@ -69,16 +70,13 @@ uint8_t bBatGetStatus(void);          //获取当前状态，电量正常或者�
 int bErrorInit(pecb cb);   //初始化，注册一个回调函数用于错误发生后进行处理
 int bErrorRegist(uint8_t err, uint32_t utc, uint32_t interval, uint32_t level);
 //向管理单元注册一个错误，参数分别是：错误码（大于0），当前时间，最小间隔时间，错误等级
-int bErrorCore(void);   //循环调用，调用周期为1s,由bExec()调用
-int bErrorClear(bErrorInfo_t *perr);
-//用于高等级错误，需要手动从管理单元剔除错误
+int bErrorClear (uint8_t e_no);  //清除一个错误
 ```
 
 ## 事件管理
 
 ```C
 int bEventIsIdle(void); //判断是否管理是否空闲
-int bEventCore(void);   //循环调用检测是否有事件触发,由bExec()调用
 int bEventTrigger(uint8_t number); //触发某个事件
 int bEventRegist(uint8_t number, pEventHandler_t phandler);
 //注册事件，序号及处理函数
@@ -97,7 +95,7 @@ int bMB_CheckRTUS_ACK(uint8_t *psrc, uint16_t len);//收到从设备消息进行
 
 私有协议格式：
 
-| 头码          | 设备ID | 长度  | 指令  | 数据   | 校验   |
+| 头码          | 设备ID | 长度  | 指令  | 参数   | 校验   |
 | ------------- | ------ | ----- | ----- | ------ | ------ |
 | 1Byte (0xFE ) | 4Bytes | 1Byte | 1Byte | nBytes | 1Bytes |
 
@@ -105,20 +103,11 @@ int bMB_CheckRTUS_ACK(uint8_t *psrc, uint16_t len);//收到从设备消息进行
 int bProtocolRegist(uint32_t id, uint8_t tx_no, pdispatch f);
 //注册实例，参数：设备ID，发送实例ID，指令分发函数
 int bProtocolSetID(uint8_t no, uint32_t id);//设置或更改设备ID
-int bProtocolParseCmd(uint8_t no, uint8_t *pbuf, uint8_t len);
+int bProtocolParse (int no, uint8_t *pbuf, uint8_t len);
 //解析数据，参数：协议实例ID，数据buffer,buffer长度
-int bProtocolPack(uint8_t no, uint8_t cmd, uint8_t *psrc, uint8_t *pdes, uint8_t size);
-//根据私有协议格式组包
-int bProtocolUnpack(uint8_t *pbuf, uint8_t len, uint8_t **pdata, uint8_t size);
-//解析出指定指令的数据部分
-```
+int bProtocolSend (int no, uint8_t cmd, uint8_t *param, uint8_t param_size);
+//组包加发送，参数：实例ID，指令，参数，参数长度 
 
-## OTA升级
-
-```C
-int bOTA_Init(uint8_t dev_no, uint8_t pro_no); 
-//初始化，参数：存储设备，协议实例ID
-int bOTA_Parse(uint8_t *pbuf, uint16_t len);  //解析接收的数据
 ```
 
 ## 数据存取
