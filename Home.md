@@ -95,19 +95,21 @@ int bMB_CheckRTUS_ACK(uint8_t *psrc, uint16_t len);//收到从设备消息进行
 
 私有协议格式：
 
-| 头码          | 设备ID | 长度  | 指令  | 参数   | 校验   |
-| ------------- | ------ | ----- | ----- | ------ | ------ |
-| 1Byte (0xFE ) | 4Bytes | 1Byte | 1Byte | nBytes | 1Bytes |
+| 头部 | 设备ID             | 长度(指令+参数)  | 指令  | 参数     | 校验  |
+| ---- | ------------------ | ---------------- | ----- | -------- | ----- |
+| 0XFE | 2Bytes或4Bytes可选 | 1Byte和2Byte可选 | 1Byte | 0~nBytes | 1Byte |
+
 
 ```C
-int bProtocolRegist(uint32_t id, uint8_t tx_no, pdispatch f);
-//注册实例，参数：设备ID，发送实例ID，指令分发函数
-int bProtocolSetID(uint8_t no, uint32_t id);//设置或更改设备ID
-int bProtocolParse (int no, uint8_t *pbuf, uint8_t len);
-//解析数据，参数：协议实例ID，数据buffer,buffer长度
-int bProtocolSend (int no, uint8_t cmd, uint8_t *param, uint8_t param_size);
-//组包加发送，参数：实例ID，指令，参数，参数长度 
-
+int bProtocolRegist(bProtoID_t id, pdispatch f);
+//注册实例，          设备ID          分发函数
+int bProtocolSetID(int no, bProtoID_t id);
+//修改设备ID
+int bProtocolParse(int no, uint8_t *pbuf, bProtoLen_t len);
+//解析数据
+int bProtocolPack(int no, uint8_t cmd, uint8_t *param, bProtoLen_t param_size, uint8_t *pbuf);
+//打包数据        实例ID      指令          参数                参数长度       存放打包后数据的buf
+//返回值为放入buf数据的长度，发生错误时为-1
 ```
 
 ## 数据存取
