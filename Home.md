@@ -168,16 +168,12 @@ int bSDC_Write(int no, uint8_t *pbuf);
 int bSDC_Read(int no, uint32_t index, uint8_t *pbuf);
 ```
 
-## 发送管理
+## 异步发送管理
 
 ```C
-int bTX_Core(void);  //循环调用，有数据需要发送后会发送数据
-int bTX_CplCallback(int no); 
-//发送完成后调用适用于异步模式（执行发送函数后需要等待发送完成信号而不是立即完成）
-int bTX_Regist(uint8_t *pbuf, uint32_t size, uint8_t td_mode, uint8_t dev_no); 
-//注册实例，参数：缓存buffer，buffer大小，发送模式（同步或异步），发送设备
-int bTX_Request(int no, uint8_t *pbuf, uint16_t size, uint8_t flag);
-//请求发送数据
+int bAsyntxRegist(pSendBytes f, uint32_t timeout_ms);
+int bAsyntxRequest(int no, uint8_t *pbuf, uint16_t size, uint8_t flag);
+int bAsyntxCplCallback(int no);
 ```
 
 ## UTC转换
