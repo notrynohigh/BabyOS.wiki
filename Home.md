@@ -16,25 +16,38 @@ Welcome to the BabyOS wiki!
 
 # 驱动说明
 
-驱动主要是实现一组接口，其结构如下所示。
+驱动分为硬件接口和硬件无关两个部分。以SPI FLASH为例，硬件接口部分指SPI和CS引脚控制，硬件无关部分指SPI FLASH基于硬件接口之上实现的相关操作（休眠、唤醒、读、写、擦除等）。
+这样分开是因为在实际项目中会涉及到一个MCU连接多个相同设备的场景，例如使用了2个SPIFLASH，那么这两个SPIFLASH设备的驱动可以共用硬件无关代码，只需要各自实现硬件接口部分代码即可。
 
 ```c
-typedef struct
+typedef struct bDriverInterface
 {
-    int (*init)(void);
+    int (*init)(struct bDriverInterface *);
     int (*open)(void);
     int (*close)(void);
     int (*ctl)(uint8_t cmd, void *param);
     int (*write)(uint32_t addr, uint8_t *pbuf, uint16_t len);
     int (*read)(uint32_t addr, uint8_t *pbuf, uint16_t len);
-}bDriverInterface_t; 
+    void *_private;
+}bDriverInterface_t;
 ```
-
+上述结构中，_private是给硬件接口和私有变量准备。
+设备驱动的h文件中会有一个以Private_t结尾的结构体，这个结构体便是用来放硬件接口和私有变量的。
 ```c
-typedef bDriverInterface_t bW25X_Driver_t;  //定义驱动接口结构
-extern bW25X_Driver_t bW25X_Driver;  //完成接口后结构体变量在h文件中extern
+typedef struct
+{
+    uint8_t (*pSPI_ReadWriteByte)(uint8_t);
+    void (*pCS_Control)(uint8_t);
+}bW25X_Private_t;
 ```
-
+接下来就是如何将驱动的硬件无关部分和硬件接口部分结合成为一个完整的驱动。在b_driver.h有如下所示的宏便是来做这件事的：
+```c
+#define NEW_W25X_DRV(name, hal)         bW25X_Driver_t name = {.init = bW25X_Init,._private = &hal}
+```
+一个完整的SPI FLASH驱动是这样形成的：
+```c
+NEW_W25X_DRV(bW25X_Driver, bW25X_Private); //形成驱动bW25X_Driver
+```
 
 
 # 添加设备
